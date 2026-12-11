@@ -6,7 +6,7 @@ Canonical agent guide for this app.
 
 QML app for the Toon smart thermostat (ToonStore app `apps.ov`). Shows live bus/tram/metro departures for one configured stop on a tile and a full-screen list, with an on-screen destination filter. **Trains never show data** — see below. No build step, no tests, no linter, no CI — do not look for or add them.
 
-Vendored from upstream ToonSoftwareCollective/ov **v2.0.0 unmodified** (upstream remote: `ov-upstream`). Deployed to the device 2026-12-11 and confirmed working by the user.
+Base is upstream ToonSoftwareCollective/ov **2.0.0 plus fork edits** (version `2.1.0-jh1`, upstream remote: `ov-upstream`). The 2.1.0-jh1 fork rewrote the HTML parsers (bounded, guarded, no JSON-string building), added a 12 s fetch watchdog, and changed the tile to show the next 3 departures. Deployed to the device 2026-12-11 and confirmed working by the user.
 
 ## Data source (drgl.nl) — the whole app is HTML scraping
 
@@ -27,16 +27,17 @@ Read via `FileIO`, written via XHR PUT to `/mnt/data/tsc/ov.userSettings.json`. 
 
 ## Non-obvious code facts
 
-- ~770 lines total, 8 QML files. `OvApp.qml` holds all state (`departures`, `haltes`, settings props), both XHR fetchers, and the 2-minute refresh `Timer`. `init()` does the widget registration (tile, screen, settings screen, systray icon).
-- **The tile only updates via the screen**: `OvScreenDelegate.qml` `colorTime()` writes the first visible row back into app props when `initTile` is true — i.e. the tile learns its departure after the departures screen has been shown at least once, not purely from `getOV()`.
-- **No XHR watchdog**: contrary to the house rule, neither fetcher bounds a hung request (no Timer fallback); a stalled drgl.nl just leaves stale data until the next 2-min tick. Candidate fork improvement.
+- ~700 lines total, 8 QML files. `OvApp.qml` holds all state (`departures`, `haltes`, `tileDepartures`, settings props), both XHR fetchers, the parsers, and the 2-minute refresh `Timer` plus the 12 s `ovFetchWatchdog`. `init()` does the widget registration (tile, screen, settings screen, systray icon).
+- **The tile is computed in `app.updateTileDepartures()`** after every `getOV()`: first 3 departures passing the destination filter, as `tileDepartures` rows `{tijd, lijn, richting, mode}`; `OvTile.qml` renders them in a Repeater column. The old screen-delegate writeback (`initTile`/`colorTime()`) is gone — do not reintroduce it.
+- **Parsing**: `fieldAfter()` extracts `<tag>value<` between guarded indices and returns `null` on any miss (the upstream fixed-offset code produced garbage on missing tags and could loop forever via `indexOf('>')` on a clamped -1). `decodeEntities()` handles `&#x27; &quot; &amp; &bull; &nbsp; &#160; &ndash;` (order matters: `&amp;` last). Rows are built as real JS objects — never go back to JSON-by-string-concatenation.
+- **Watchdog**: `xhr.timeout` is unreliable on this Qt5 build; `ovFetchWatchdog` (12 s) aborts the in-flight request and keeps the last data. Keep it proportional if the refresh interval changes.
 - `EditTextLabel4421.qml` is the shared custom input widget copy — mirror changes to other apps' copies, don't dedupe.
 - `lang/lang_nl_NL.qm` is effectively empty (136 bytes); UI strings are Dutch source text.
 - Departure time coloring: green unless the tijd contains `+` (delay), then red.
 
 ## Deploy / verify
 
-Device layout: `/qmf/qml/apps/ov` is a **SYMLINK** to `/qmf/qml/apps/ov-2.0.0`. Deploy through the symlink path; never delete the versioned dir.
+Device layout: `/qmf/qml/apps/ov` is a **SYMLINK** to `/qmf/qml/apps/ov-2.1.0-jh1`. Deploy through the symlink path; never delete the versioned dir.
 
 ```bash
 scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml qmldir version.txt drawables root@<toon-ip>:/qmf/qml/apps/ov/
