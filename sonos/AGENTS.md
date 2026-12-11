@@ -51,4 +51,4 @@ ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip> killall qt-gui
 
 ## Releases
 
-Bump `version.txt` (currently `1.3.6-jh1`) and prepend a brief block to `Changelog.txt` together when changing behavior. Spotify/auth/HTTP-layer changes go through the security checklist in `.claude/agents/spotify-security-reviewer.md` before release — but treat that checklist as a starting point, not gospel: it is old and may lag the current auth model (the AGENTS.md Spotify section above is the up-to-date reference).
+Bump `version.txt` (currently `1.3.7-jh1`) and prepend a brief block to `Changelog.txt` together when changing behavior. Spotify/auth/HTTP-layer changes go through the security checklist in `.claude/agents/spotify-security-reviewer.md` before release — but treat that checklist as a starting point, not gospel: it is old and may lag the current auth model (the AGENTS.md Spotify section above is the up-to-date reference).
