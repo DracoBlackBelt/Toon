@@ -16,16 +16,16 @@ A QML app for the [Toon smart thermostat](https://www.quby.com/) that shows upco
 
 ## Installation
 
-Copy the app files to your Toon device. The app lives in a versioned directory (`calendar-<version>`, see `version.txt`), and the Toon's old SSH server needs legacy options (`-O` because the device has no sftp-server, `ssh-rsa` for the host key):
+Copy the app files to your Toon device. The app lives in the unversioned directory `/qmf/qml/apps/calendar/`, and the Toon's old SSH server needs legacy options (`-O` because the device has no sftp-server, `ssh-rsa` for the host key):
 
 ```bash
-scp -O -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir root@<toon-ip>:/qmf/qml/apps/calendar-<version>/
+scp -O -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir root@<toon-ip>:/qmf/qml/apps/calendar/
 ```
 
-Example for version 1.2.1-jh2:
+Example for this device (10.0.0.126):
 
 ```bash
-scp -O -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir root@10.0.0.126:/qmf/qml/apps/calendar-1.2.1-jh2/
+scp -O -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir root@10.0.0.126:/qmf/qml/apps/calendar/
 ```
 
 To apply changes, restart the Toon GUI (this restarts all apps):

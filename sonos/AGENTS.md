@@ -40,7 +40,7 @@ ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip> killall qt-gui
 - `disconnectSpotify()` clears refresh + access token in memory AND via `saveTokenFile()`; clientId/secret are kept for easy re-login.
 - Changelog/older docs mention `selectedPlaylistUser`, `musicSource`, `spotifyUserNames`/`spotifyUserIDs`, `SpotifyCredentialsScreen.qml`, `SpotifyEditUsersScreen.qml`, `SpotifySelectUser.qml`, `SpotifyMusicSearchScreen.qml`, `fetchSpotifyPlaylists`/`spotifyPlaylists` — all removed (1.4.0 / 1.4.2). Don't reintroduce the pattern. Spotify playlist *browsing* is not a feature; only catalogue search + recents in `FavoritesScreen`.
 - `sonosNameVoetbalApp` is either "" (unset) or a real zone name — the old Dutch placeholder string is sanitized on read and never stored.
-- `spotify-login.sh` is a PC-side helper (run on your laptop, not the device): does the OAuth dance with curl and pushes tokens to the device via `sshpass`. It hardcodes IP `192.168.10.68` and password `toon` — edit both before running.
+- `spotify-login.sh` is a PC-side helper (run on your laptop, not the device): does the OAuth dance with curl and pushes tokens to the device over the `toon` ssh alias (key auth; host config lives in `~/.ssh/config`).
 
 ## Platform rules (apply to every file here)
 

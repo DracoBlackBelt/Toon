@@ -15,11 +15,11 @@ scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir drawables root@<toon-ip
 ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip> killall qt-gui
 ```
 
-`-O` (legacy SCP — no sftp-server on device) and `+ssh-rsa` (old host key) are both required. `<app-dir>` differs per app: `calendar-<version>` (versioned, e.g. `calendar-1.2.1-jh1` from `version.txt`), `buienradar` (**unversioned — mandatory**, its QML loads icons from the absolute path `file:///qmf/qml/apps/buienradar/drawables/...`), `sonos/` (anything; icons use relative paths), `homeassistant` (anything — use unversioned; icons use relative `drawables/...`). Verification is careful code reading; pure JS helpers (e.g. `buienradar.js`, `calendar.js`) can be brace-extracted and sanity-checked with `node`.
+`-O` (legacy SCP — no sftp-server on device) and `+ssh-rsa` (old host key) are both required. `<app-dir>` is always the unversioned name: `calendar`, `buienradar`, `sonos/`, `homeassistant`, `boilerstatus`. **These unversioned entries on the device are SYMLINKS to the live versioned dirs** (e.g. `buienradar` → `buienradar-9.1.11-jh1`, `calendar` → `calendar-1.2.1-jh2`, `sonos` → `sonos-1.3.5-jh1`, `boilerstatus` → `boilerstatus-1.0.9`) — deploy through the symlink path and it lands in the real dir. NEVER delete a versioned dir as a "duplicate copy": the symlinked name is the pointer, the versioned dir is the app (deleting targets on 2026-12-11 silently killed every third-party app until restored from this repo). Verification is careful code reading; pure JS helpers (e.g. `buienradar.js`, `calendar.js`) can be brace-extracted and sanity-checked with `node`.
 
-Qt 6.11 is installed on this machine (Homebrew): `qmllint`/`qmlformat` (parse-check any QML — the device-only modules `qb.*`, `FileIO`, `BasicUIControls` always warn, so look only at actual *Error*s), and `lupdate`/`lrelease` for `lang/*.ts` → `lang/*.qm` (keep `.qm` in sync with `qsTr()` sources). QML still cannot be *run* locally — the Toon runtime is not available.
+Qt is installed on this machine as apt Qt5 + Qt6 (`/usr/lib/qt5/bin/qmllint`, `/usr/lib/qt6/bin/qmllint`, also on PATH via `/usr/local/bin`): `qmllint`/`qmlformat` (parse-check any QML — prefer the Qt5 lint, it matches the device runtime; the device-only modules `qb.*`, `FileIO`, `BasicUIControls` always warn, so look only at actual *Error*s), and `lupdate`/`lrelease` for `lang/*.ts` → `lang/*.qm` (keep `.qm` in sync with `qsTr()` sources). QML still cannot be *run* locally — the Toon runtime is not available.
 
-`sonos/spotify-login.sh` is a PC-side helper that runs the Spotify OAuth dance and writes tokens to the device via `sshpass` (hardcoded IP `192.168.10.68`, password `toon` — edit for your network before running).
+`sonos/spotify-login.sh` is a PC-side helper that runs the Spotify OAuth dance and writes tokens to the device over the `toon` ssh alias (key auth — see `~/.ssh/config`).
 
 ## Platform rules that apply to every app
 

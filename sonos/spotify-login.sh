@@ -2,16 +2,14 @@
 # Run this on your PC to connect Spotify to the Toon.
 # Usage: bash spotify-login.sh
 
-TOON_IP="192.168.10.68"
-SSH_OPTS="-o HostKeyAlgorithms=+ssh-rsa -o StrictHostKeyChecking=no"
-TOON="sshpass -p toon ssh $SSH_OPTS root@$TOON_IP"
-TSCP="sshpass -p toon scp -O $SSH_OPTS"
+TOON="ssh -oHostKeyAlgorithms=+ssh-rsa toon"
 SETTINGS="/mnt/data/tsc/sonos.userSettings.json"
 TOKEN_FILE="/mnt/data/tsc/sonos.spotifyToken.json"
 
-# Check dependencies
-if ! command -v sshpass &>/dev/null; then
-    echo "Install sshpass first:  sudo apt install sshpass"
+# Check the device is reachable (uses the `toon` ssh alias: root@<ip>, key auth,
+# ssh-rsa host key — see ~/.ssh/config)
+if ! $TOON true 2>/dev/null; then
+    echo "Cannot reach the Toon via 'ssh toon' — check ~/.ssh/config and the device."
     exit 1
 fi
 
@@ -110,8 +108,8 @@ print(json.dumps(s))
 printf '%s' "$UPDATED_SETTINGS" | $TOON "cat > $SETTINGS"
 echo "Settings updated."
 
-echo "Restarting Toon app..."
-$TOON "reboot" 2>/dev/null || true
+echo "Restarting the Toon GUI..."
+$TOON "killall qt-gui" 2>/dev/null || true
 
 echo ""
 echo "Done! Spotify should be connected within 15 seconds of the app restarting."

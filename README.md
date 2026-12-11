@@ -34,4 +34,4 @@ scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir drawables root@<toon-ip
 ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip> killall qt-gui
 ```
 
-`<app-dir>` differs per app — versioned for `calender` (`calendar-<version>`), unversioned and mandatory for `buienradar` and `homeassistant`, anything for `sonos`. See each app's `AGENTS.md` for the exact command and why.
+`<app-dir>` is the unversioned app dir on the device (`calendar`, `buienradar`, `sonos`, `homeassistant`) — `buienradar` must be unversioned, its QML loads icons by absolute path. See each app's `AGENTS.md` for the exact command and why.

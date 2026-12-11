@@ -9,10 +9,10 @@ QML app for the Toon smart thermostat (ToonStore app `apps.calendar`). Displays 
 ## Deploy / verify
 
 ```bash
-scp -O -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir root@<toon-ip>:/qmf/qml/apps/calendar-<version>/
+scp -O -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir root@<toon-ip>:/qmf/qml/apps/calendar/
 ```
 
-(`<version>` = `version.txt`, e.g. `calendar-1.2.1-jh1`; this is the only app in the workspace with a versioned device dir — `buienradar/` is unversioned. `-O` is required — no sftp-server on device — and so is `+ssh-rsa` for the old host key.) Then restart the GUI over ssh: `ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip>` + `killall qt-gui`. There is no local way to run or test the app; verification is by reading code carefully. Exception: the pure helpers (`calendarWorker.js`, `clampRefreshInterval`, …) are engine-agnostic JS — they can be brace-extracted from the QML and regression-tested with `node`, which is the only real execution verification available.
+(The device dir `/qmf/qml/apps/calendar` is a **SYMLINK** to the live dir `calendar-1.2.1-jh2`; the GUI's tile config references `/qmf/qml/apps/calendar/CalendarTile.qml`, which resolves through the symlink. Deploy via the symlink path; NEVER delete the versioned dir — it is the app, and deleting it on 2026-12-11 broke the app until it was restored from this repo. `-O` is required — no sftp-server on device — and so is `+ssh-rsa` for the old host key.) Then restart the GUI over ssh: `ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip>` + `killall qt-gui`. There is no local way to run or test the app; verification is by reading code carefully. Exception: the pure helpers (`calendarWorker.js`, `clampRefreshInterval`, …) are engine-agnostic JS — they can be brace-extracted from the QML and regression-tested with `node`, which is the only real execution verification available.
 
 ## Device state beats code state
 

@@ -33,7 +33,7 @@ killall qt-gui
 
 ## Configuration
 
-Open the Sonos menu entry on your Toon to set the API host/IP and port, enable the tray icon and football scores, and configure Spotify. Spotify can also be connected from your PC with `spotify-login.sh` (edit the device IP and password at the top of the script first; requires `sshpass`).
+Open the Sonos menu entry on your Toon to set the API host/IP and port, enable the tray icon and football scores, and configure Spotify. Spotify can also be connected from your PC with `spotify-login.sh` (it connects over the `toon` ssh alias — see `~/.ssh/config`).
 
 Settings are stored at `/mnt/data/tsc/sonos.userSettings.json`; the Spotify client id/secret and tokens are kept in `/mnt/data/tsc/sonos.spotifyToken.json` (the only file containing secrets) on the device.
 

@@ -13,7 +13,7 @@ scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir drawables root@<toon-ip
 ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip> killall qt-gui
 ```
 
-- **This app's device directory is UNVERSIONED** (`buienradar/`, not `buienradar-<version>/`): `BuienradarApp.qml` (`icoonimageDim = BuienradarJS.parseWeatherIdAndText(...)`) loads dim-mode weather icons via the absolute path `file:///qmf/qml/apps/buienradar/drawables/...`, and it is the only app here whose `drawables/` are needed at runtime. Deploying to a versioned dir breaks all dim icons.
+- **`/qmf/qml/apps/buienradar` is a SYMLINK to the live dir `buienradar-9.1.11-jh1`** — deploy through the symlink path (it lands in the real dir) and never delete the versioned dir: it IS the app (deleting it on 2026-12-11 broke the app until restored from this repo). `BuienradarApp.qml` (`icoonimageDim = BuienradarJS.parseWeatherIdAndText(...)`) loads dim-mode weather icons via the absolute path `file:///qmf/qml/apps/buienradar/drawables/...`, which resolves through the symlink — keep the symlink in place.
 - `-O` (no sftp-server on device) and `+ssh-rsa` (old host key) are both required.
 - No local way to run QML; verify by careful reading. Pure helpers in `buienradar.js` can be brace-extracted and sanity-checked with `node`.
 
