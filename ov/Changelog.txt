@@ -1,0 +1,23 @@
+2.0.0
+- switched to new data provider for tram, bus and metro. No train data.....
+
+1.1.4
+- dimmableColors update
+
+1.1.3
+- tekst edit fields (search fields) didn't work on the latest firmwares
+- user settings move to /mnt/data/tsc/ov.userSettings.json
+- for firmware 5 only, compatibilty with older firmwares has been dropped.
+
+1.1.2
+- made compatible with firmware 5.9.6
+
+1.1.1
+- optimizations in the installer, no new functionality (thanks hvxl for the tip)
+
+1.1.0
+- added filter function on destination, filter is saved and used again at gui restart
+- search criterium for busstop/trainstation is saved and used again at gui restart
+
+1.0.0
+- initial release

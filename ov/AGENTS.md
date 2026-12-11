@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Canonical agent guide for this app.
+
+## What this is
+
+QML app for the Toon smart thermostat (ToonStore app `apps.ov`). Shows live bus/tram/metro departures for one configured stop on a tile and a full-screen list, with an on-screen destination filter. **Trains never show data** — see below. No build step, no tests, no linter, no CI — do not look for or add them.
+
+Vendored from upstream ToonSoftwareCollective/ov **v2.0.0 unmodified** (upstream remote: `ov-upstream`). Deployed to the device 2026-12-11 and confirmed working by the user.
+
+## Data source (drgl.nl) — the whole app is HTML scraping
+
+All data comes from `https://drgl.nl` HTML parsed with fixed-offset `indexOf`/`substring` passes (`OvApp.qml` `decodeHaltes()` and `getOV()`). Any drgl.nl redesign silently breaks it:
+
+- Halte search: `GET /searchengine?query=<text>` → list of `<a href="/stop/NL:S:...">` items; parser expects `tt-main-stoparea-title`, `<b>stoptype</b>`, naam after `</b>` with a `-17` offset.
+- Departures: `GET https://drgl.nl<ovHalte>` (the stop's MAIN page). Bus/tram/metro pages embed the board server-side with class prefixes `ott-dep*`/`ott-lin*`/`ott-des*`/`ott-pro*` and `href="/journey/..."` anchors — that is exactly what the parser matches.
+- **Train stations are JS-rendered** (`loadTrainDepartures()` fills an empty `#ott-main-departureboard`), so a stored train stop always yields zero departures. This matches the 2.0.0 changelog ("No train data....."). Do not "fix" train stops by editing the parser — the data isn't in the HTML.
+- Both parsers were verified against live drgl.nl HTML on 2026-12-11 by replicating them in node (fixed-offset extraction of tijd/lijn/richting/vervoerder and href/stoparea/stoptype/naam works).
+
+## Settings
+
+Read via `FileIO`, written via XHR PUT to `/mnt/data/tsc/ov.userSettings.json`. Keys: `ovHalte` (path, e.g. `/stop/NL:S:30006001`), `stationFilter` (last search text), `filter` (destination filter), `screenTitle`.
+
+- **`screenTitle` is load-bearing for the tile**: `OvScreen.qml` derives `depMode` from `app.screenTitle.substring(0,3)` via `getMode()` — `Bus`→Bus, `Met`→Metro, `Tra`→Tram, `Vee`→Boot, anything else shows `?`. Current device value: `Tramhalte Surinameplein`.
+- drgl.nl's search HTML has an **empty stoptype** for some stops (`<b></b>`, e.g. Surinameplein), so UI-picked stops get a title like `" Surinameplein"` (leading space, mode `?`). Pick stops by writing the settings file over ssh with a hand-written `screenTitle` instead of using the settings screen.
+- In-code defaults only apply to devices with no valid settings file. Device config beats code config.
+
+## Non-obvious code facts
+
+- ~770 lines total, 8 QML files. `OvApp.qml` holds all state (`departures`, `haltes`, settings props), both XHR fetchers, and the 2-minute refresh `Timer`. `init()` does the widget registration (tile, screen, settings screen, systray icon).
+- **The tile only updates via the screen**: `OvScreenDelegate.qml` `colorTime()` writes the first visible row back into app props when `initTile` is true — i.e. the tile learns its departure after the departures screen has been shown at least once, not purely from `getOV()`.
+- **No XHR watchdog**: contrary to the house rule, neither fetcher bounds a hung request (no Timer fallback); a stalled drgl.nl just leaves stale data until the next 2-min tick. Candidate fork improvement.
+- `EditTextLabel4421.qml` is the shared custom input widget copy — mirror changes to other apps' copies, don't dedupe.
+- `lang/lang_nl_NL.qm` is effectively empty (136 bytes); UI strings are Dutch source text.
+- Departure time coloring: green unless the tijd contains `+` (delay), then red.
+
+## Deploy / verify
+
+Device layout: `/qmf/qml/apps/ov` is a **SYMLINK** to `/qmf/qml/apps/ov-2.0.0`. Deploy through the symlink path; never delete the versioned dir.
+
+```bash
+scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml qmldir version.txt drawables root@<toon-ip>:/qmf/qml/apps/ov/
+ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip> killall qt-gui
+```
+
+- `-r` is required because `drawables/` is a directory (a plain `drawables` arg fails with "not a regular file" and aborts the copy). No `*.js` glob — all JS is inline in QML.
+- After deploy: md5-compare files local vs device, back up `/mnt/data/qmf/config/config_qt-gui.xml` before any `killall qt-gui` (existing backup: `.bak-ov-setup`).
+- The app loads via the normal tsc custom-app path: the dir must exist on the device AND the name+version must be listed in `/mnt/data/tsc/toonstore.oldRepoInfo.json` (`ov 2.0.0` is already listed).
+- Verify: Qt5 qmllint (`/usr/lib/qt5/bin/qmllint`, all files clean upstream); there is no local QML runtime — parser changes can be sanity-checked in node by brace-extracting `decodeHaltes`/`getOV` logic and running it against a fetched drgl.nl page.
+
+## Upstream sync
+
+`git fetch ov-upstream tag <tag>` then compare **per-file hashes** (`git cat-file -p <tag>:<file> | sha1sum` vs `sha1sum ov/<file>`) — a pathspec diff against the tag shows the whole dir as inserted and proves nothing.
