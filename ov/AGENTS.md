@@ -6,7 +6,7 @@ Canonical agent guide for this app.
 
 QML app for the Toon smart thermostat (ToonStore app `apps.ov`). Shows live bus/tram/metro departures for one configured stop on a tile and a full-screen list, with an on-screen destination filter. **Trains never show data** — see below. No build step, no tests, no linter, no CI — do not look for or add them.
 
-Base is upstream ToonSoftwareCollective/ov **2.0.0 plus fork edits** (version `2.1.1-jh1`, upstream remote: `ov-upstream`). The fork rewrote the HTML parsers (bounded, guarded, no JSON-string building), added a 12 s fetch watchdog, and changed the tile to show the next 3 departures (mode header, line number right-aligned, destination elided, clean HH:MM + `delay` field). Deployed to the device 2026-12-11 and confirmed working by the user.
+Base is upstream ToonSoftwareCollective/ov **2.0.0 plus fork edits** (version `2.1.2-jh1`, upstream remote: `ov-upstream`). The fork rewrote the HTML parsers (bounded, guarded, no JSON-string building), added a 12 s fetch watchdog, and changed the tile to show the next 3 departures (mode header, line number right-aligned, destination elided, clean HH:MM + `delay` field). Deployed to the device 2026-12-11 and confirmed working by the user.
 
 ## Data source (drgl.nl) — the whole app is HTML scraping
 
@@ -31,13 +31,14 @@ Read via `FileIO`, written via XHR PUT to `/mnt/data/tsc/ov.userSettings.json`. 
 - **The tile is computed in `app.updateTileDepartures()`** after every `getOV()`: first 3 departures passing the destination filter, as `tileDepartures` rows `{tijd (clean HH:MM), delay (suffix or ""), lijn, richting, mode}`; `OvTile.qml` renders them in a Repeater column. The old screen-delegate writeback (`initTile`/`colorTime()`) is gone — do not reintroduce it.
 - **Parsing**: `fieldAfter()` extracts `<tag>value<` between guarded indices and returns `null` on any miss (the upstream fixed-offset code produced garbage on missing tags and could loop forever via `indexOf('>')` on a clamped -1). `decodeEntities()` handles `&#x27; &quot; &amp; &bull; &nbsp; &#160; &ndash;` (order matters: `&amp;` last). Rows are built as real JS objects — never go back to JSON-by-string-concatenation.
 - **Watchdog**: `xhr.timeout` is unreliable on this Qt5 build; `ovFetchWatchdog` (12 s) aborts the in-flight request and keeps the last data. Keep it proportional if the refresh interval changes.
+- **Tile geometry**: Toon 2 tile is ~212 px tall. The departure column starts at 34 px and is 3×32 px rows + 2×8 px spacing (ends ~146 px); the stop-name label sits at the bottom (~169 px down). Keep that clearance when touching `OvTile.qml` — bigger rows will collide with the label.
 - `EditTextLabel4421.qml` is the shared custom input widget copy — mirror changes to other apps' copies, don't dedupe.
 - `lang/lang_nl_NL.qm` is effectively empty (136 bytes); UI strings are Dutch source text.
 - Departure time coloring: green unless the tijd contains `+` (delay), then red.
 
 ## Deploy / verify
 
-Device layout: `/qmf/qml/apps/ov` is a **SYMLINK** to `/qmf/qml/apps/ov-2.1.1-jh1`. Deploy through the symlink path; never delete the versioned dir.
+Device layout: `/qmf/qml/apps/ov` is a **SYMLINK** to `/qmf/qml/apps/ov-2.1.2-jh1`. Deploy through the symlink path; never delete the versioned dir.
 
 ```bash
 scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml qmldir version.txt drawables root@<toon-ip>:/qmf/qml/apps/ov/
