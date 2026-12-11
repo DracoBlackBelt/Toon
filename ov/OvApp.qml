@@ -208,13 +208,18 @@ App {
 	// tile rows: first 3 departures that pass the destination filter.
 	// computed here so the tile updates on every refresh - it used to depend
 	// on the departures screen having been shown at least once.
+	// tijd is cleaned to plain HH:MM; the delay suffix ("+3"/"-2") becomes its
+	// own field so the tile can color the time without wasting width.
 	function updateTileDepartures() {
 		var rows = [];
 		var mode = getMode(screenTitle.substring(0, 3));
 		for (var i = 0; i < departures.length && rows.length < 3; i++) {
 			if (filter === "" || departures[i]["richting"].indexOf(filter) > -1) {
+				var tijd = departures[i]["tijd"];
+				var sp = tijd.indexOf(" ");
 				rows.push({
-					"tijd": departures[i]["tijd"],
+					"tijd": sp > 0 ? tijd.substring(0, sp) : tijd,
+					"delay": sp > 0 ? trimSpaces(tijd.substring(sp + 1)) : "",
 					"lijn": departures[i]["lijn"],
 					"richting": departures[i]["richting"],
 					"mode": mode

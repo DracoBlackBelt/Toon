@@ -1,3 +1,6 @@
+2.1.1-jh1
+- tile layout reworked: mode word once as header, right-aligned line numbers, wider destination column, clean HH:MM times (delay suffix moved to its own field; red only for "+")
+
 2.1.0-jh1
 - tile shows the next 3 departures (destination filter applied) and updates on every refresh; it no longer needs the departures screen to be opened first
 - robust drgl.nl parsing: bounded loops, guarded offsets (a missing tag used to yield garbage and could loop forever), no more JSON built by string concatenation (a &quot; entity in a destination used to break JSON.parse), full entity decoding

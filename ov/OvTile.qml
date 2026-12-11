@@ -8,12 +8,30 @@ Tile {
 		app.ovScreen.show();
 	}
 
+	// mode word once, small, above the rows - repeating it per row wasted width
+	Text {
+		id: tileMode
+		text: app.tileDepartures.length > 0 ? app.tileDepartures[0]["mode"] : ""
+		visible: text !== ""
+		anchors {
+			top: parent.top
+			topMargin: isNxt ? 12 : 10
+			left: parent.left
+			leftMargin: isNxt ? 16 : 12
+		}
+		font {
+			family: qfont.semiBold.name
+			pixelSize: isNxt ? 17 : 14
+		}
+		color: (typeof dimmableColors !== 'undefined') ? dimmableColors.waTileTextColor : colors.waTileTextColor
+	}
+
 	Column {
 		id: departureCol
 		spacing: isNxt ? 10 : 7
 		anchors {
 			top: parent.top
-			topMargin: isNxt ? 32 : 26
+			topMargin: isNxt ? 42 : 34
 			horizontalCenter: parent.horizontalCenter
 		}
 
@@ -22,23 +40,25 @@ Tile {
 
 			Item {
 				id: depRow
-				width: isNxt ? 226 : 176
-				height: isNxt ? 30 : 24
+				width: isNxt ? 228 : 178
+				height: isNxt ? 36 : 28
 
 				property color tileColor: (typeof dimmableColors !== 'undefined') ? dimmableColors.waTileTextColor : colors.waTileTextColor
 
+				// line number, right-aligned so 1/9 and 17/19 line up
 				Text {
 					id: rowLine
-					text: modelData["mode"] + " " + modelData["lijn"]
+					text: modelData["lijn"]
 					anchors {
 						left: parent.left
 						verticalCenter: parent.verticalCenter
 					}
-					width: isNxt ? 70 : 55
+					width: isNxt ? 36 : 28
+					horizontalAlignment: Text.AlignRight
 					elide: Text.ElideRight
 					font {
 						family: qfont.bold.name
-						pixelSize: isNxt ? 20 : 16
+						pixelSize: isNxt ? 24 : 19
 					}
 					color: depRow.tileColor
 				}
@@ -48,19 +68,21 @@ Tile {
 					text: modelData["richting"]
 					anchors {
 						left: rowLine.right
-						leftMargin: isNxt ? 8 : 6
+						leftMargin: isNxt ? 12 : 9
 						right: rowTime.left
-						rightMargin: isNxt ? 8 : 6
+						rightMargin: isNxt ? 12 : 9
 						verticalCenter: parent.verticalCenter
 					}
 					elide: Text.ElideRight
 					font {
-						family: qfont.bold.name
-						pixelSize: isNxt ? 16 : 13
+						family: qfont.semiBold.name
+						pixelSize: isNxt ? 17 : 13
 					}
 					color: depRow.tileColor
 				}
 
+				// clean HH:MM; the delay suffix lives in modelData["delay"],
+				// red when it starts with "+" (te laat), green otherwise
 				Text {
 					id: rowTime
 					text: modelData["tijd"]
@@ -70,9 +92,9 @@ Tile {
 					}
 					font {
 						family: qfont.bold.name
-						pixelSize: isNxt ? 20 : 16
+						pixelSize: isNxt ? 21 : 17
 					}
-					color: modelData["tijd"].indexOf("+") < 0 ? "#00FF00" : "#FF0000"
+					color: modelData["delay"].indexOf("+") === 0 ? "#FF0000" : "#00FF00"
 				}
 			}
 		}
