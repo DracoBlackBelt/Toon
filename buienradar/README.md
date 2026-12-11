@@ -1,18 +1,14 @@
 # Toon Buienradar App
 
-A QML app for the [Toon smart thermostat](https://www.quby.com/) that shows live weather from Buienradar.nl: current conditions, rain prediction, animated radar, and full forecast, right on the Toon dashboard. Distributed via ToonStore as `apps.buienradar`.
+A QML app for the [Toon smart thermostat](https://www.quby.com/) that shows the current Buienradar.nl weather as a single dashboard tile, in normal and dim mode. Distributed via ToonStore as `apps.buienradar`.
 
 ## Features
 
-- Main weather tile: temperature, wind, and a condition icon (separate icon sets for normal and dim mode)
-- Regen tile: 2-hour rain prediction bar chart
-- Sunrise/sunset tile
-- Full-screen animated radar with buttons for UV index, pollen, mosquito radar, temperature and wind maps (national weather maps, hourly for temp/wind)
-- Scrollable full-text weather forecast screen
-- Weather station picker and free lon/lat editor (rain forecast is location-based)
-- Optional system tray icon and settings menu entry
-- Weather data refreshes every 10 minutes, rain forecast every 5 minutes
+- Main weather tile: temperature, wind, air pressure/humidity and a condition icon (separate icon sets for normal and dim mode)
+- Weather data refreshes every 10 minutes
 - Writes the current temperature to `/var/volatile/tmp/actualBuienradarTemp.txt` for the companion TemperatureLogger app
+
+Trimmed fork: the regen tile, sunrise/sunset tile, all detail/radar/forecast/station screens, menu entry and tray icon were removed in 9.1.12-jh1 — everything the tile itself doesn't need. The tile is not clickable.
 
 ## Installation
 
@@ -31,12 +27,12 @@ killall qt-gui
 
 ## Configuration
 
-Open the Buienradar menu entry on your Toon to select a weather station or set a custom lon/lat position. Settings are stored at `/mnt/data/tsc/buienradar.userSettings.json` on the device.
+The weather station is read from `selectedStation` in `/mnt/data/tsc/buienradar.userSettings.json` on the device (station id, e.g. `6240` = Schiphol). There is no on-screen station picker anymore; edit the JSON over ssh if you want another station.
 
 ## Compatibility
 
-Works on both Toon 1 and Toon 2 / NXT hardware (radar images and layout branch on the platform-provided `isNxt` boolean).
+Works on both Toon 1 and Toon 2 / NXT hardware (layout branches on the platform-provided `isNxt` boolean).
 
 ## Version
 
-Current version: **9.0.12** — see [Changelog.txt](Changelog.txt) for full history.
+Current version: **9.1.12-jh1** — see [Changelog.txt](Changelog.txt) for full history.

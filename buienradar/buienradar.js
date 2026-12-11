@@ -1,23 +1,8 @@
-function addMinutes(time/*"hh:mm"*/, minsToAdd/*"N"*/) {
-  function z(n){
-    return (n<10? '0':'') + n;
-  }
-  var bits = time.split(':');
-  var mins = bits[0]*60 + (+bits[1]) + (+minsToAdd);
-
-  return z(mins%(24*60)/60 | 0) + ':' + z(mins%60);  
-}
-
 function formatTemp(tempValue, locationName) {
 //adapted to reflect locale settings
 	var displayName = locationName === "Schiphol" ? "Amsterdam" : locationName;
 	if (displayName) return displayName + ": " + i18n.number( Number( tempValue ), 1 ) + " °C";
 	return "Even geduld..."
-}
-
-
-function dateFormat( dateStr ) {
-    return  dateStr.substring(0, 10) + " " + dateStr.substring(11,16);
 }
 
 
@@ -59,11 +44,6 @@ function determineNight (tijdnu, zonop, zononder) {
 
 function formatLuchtdruk(ld, humidity) {
 	return i18n.number(ld, 0, i18n.general_rounding, 1) + " hPa; lv: " + humidity + " %";
-}
-
-
-function lineZonOpOnder(zonop, zononder) {
-	return zonop.substr(11,5) + " / " + zononder.substr(11,5);
 }
 
 

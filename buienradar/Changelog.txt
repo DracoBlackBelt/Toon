@@ -1,3 +1,11 @@
+9.1.12-jh1
+- app ingeperkt tot alleen de weertegel (aan- en dim-state); alles wat de tegel niet nodig heeft is verwijderd
+- schermen verdwenen: detailscherm, stationkeuze, actuele radar, lat/lon-invoer, volledige verwachting; ook het menu-item, systray-icoon, regentegel en zon op/onder-tegel zijn verwijderd
+- de tegel is niet meer inklikbaar (de doelschermen bestaan niet meer)
+- de 5-minuten regenkans-netwerkcall en de bijbehorende watchdog zijn verwijderd; alleen de 10-minuten weerscall blijft
+- settings: alleen selectedStation wordt nog gelezen; selectedLatitude/selectedLongitude worden niet meer gebruikt
+- dode eigenschappen en ongebruikte JS-helpers (addMinutes, dateFormat, lineZonOpOnder) verwijderd
+
 9.1.11-jh1
 - gebaseerd op store-versie 9.1.11 (identiek aan 9.0.11, de JSON-wijzigingen van 9.1.x zijn door upstream teruggedraaid)
 - bevat alle fixes uit Job's 9.0.12:
