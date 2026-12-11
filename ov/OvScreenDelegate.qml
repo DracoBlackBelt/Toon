@@ -9,26 +9,15 @@ Item {
 	property string depTijd
 	property string depRichting
 	property string depLijn
-	property string depMode
 	property string depVervoerder
-	property string showTile
 	property color colorDark: "#565656"
 
 	function colorTime() {
-		if ((app.initTile) && (showTile) && (depRichting.indexOf(app.filter) > -1)) {
-			app.depLijn = depLijn;
-			app.depTijd = depTijd;
-			app.depRichting = depRichting;
-			app.depMode = depMode;
-			app.initTile = false;
-		}
-
 		if (depTijd.indexOf("+") < 0) {
 			return "#00FF00"
 		} else {
 			return "#FF0000"
 		}
-			
 	}
 	
 	Item {

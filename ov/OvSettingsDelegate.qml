@@ -25,7 +25,8 @@ Item {
 		onClicked: {
 			app.ovHalte = href;
 			app.screenTitle = stoptype + " " + stoparea;
-			app.departures = JSON.parse('{"Vertrek":[]}');
+			app.departures = [];
+			app.tileDepartures = [];
 			app.getOV();
 			app.saveSettings();
 			hide();

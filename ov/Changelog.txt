@@ -1,3 +1,10 @@
+2.1.0-jh1
+- tile shows the next 3 departures (destination filter applied) and updates on every refresh; it no longer needs the departures screen to be opened first
+- robust drgl.nl parsing: bounded loops, guarded offsets (a missing tag used to yield garbage and could loop forever), no more JSON built by string concatenation (a &quot; entity in a destination used to break JSON.parse), full entity decoding
+- 12 s fetch watchdog (xhr.timeout is unreliable on this Qt5 build); on timeout the last data stays on screen/tile
+- corrupt ov.userSettings.json no longer aborts app startup
+- dead properties removed, per-refresh full-HTML console logging removed
+
 2.0.0
 - switched to new data provider for tram, bus and metro. No train data.....
 

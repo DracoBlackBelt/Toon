@@ -68,14 +68,13 @@ Screen {
 
 		Repeater {
 			id: halteRepeater
-			model: app.haltes["Haltes"]
-		   	OvSettingsDelegate { 
-//				visible: (app.haltes["Haltes"][index]['stoptype'] == "Treinstation")  ? false : true
-				href: app.haltes["Haltes"][index]['href']
-				stoptype: app.haltes["Haltes"][index]['stoptype']
-				stoparea: app.haltes["Haltes"][index]['stoparea']
-				name: app.haltes["Haltes"][index]['naam']
-			} 
+			model: app.haltes
+			OvSettingsDelegate {
+				href: app.haltes[index]['href']
+				stoptype: app.haltes[index]['stoptype']
+				stoparea: app.haltes[index]['stoparea']
+				name: app.haltes[index]['naam']
+			}
 		}
 	}
 }

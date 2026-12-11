@@ -55,6 +55,7 @@ Screen {
 		destinationFilter.inputText = text; 	//update screen field
 		app.filter = text;
 		app.saveSettings();
+		app.updateTileDepartures();		//re-filter the tile immediately
 		app.getOV();				//reload data
 	}
 	
@@ -104,16 +105,14 @@ Screen {
 
 		Repeater {
 			id: departuresRepeater
-			model: app.departures["Vertrek"]
-		   	OvScreenDelegate { 
-				visible: ((index <= 11) && (app.departures["Vertrek"][index]['richting'].indexOf(app.filter) > -1)) ? true : false
-				showTile: (app.departures["Vertrek"][index]['richting'].indexOf(app.filter) > -1) ? true : false
-				depTijd: app.departures["Vertrek"][index]['tijd']
-				depRichting: app.departures["Vertrek"][index]['richting']
-				depVervoerder: app.departures["Vertrek"][index]['vervoerder']
-				depLijn: app.departures["Vertrek"][index]['lijn']
-				depMode: app.getMode(app.screenTitle.substring(0,3))
-			} 
+			model: app.departures
+			OvScreenDelegate {
+				visible: ((index <= 11) && (app.filter === "" || app.departures[index]['richting'].indexOf(app.filter) > -1)) ? true : false
+				depTijd: app.departures[index]['tijd']
+				depRichting: app.departures[index]['richting']
+				depVervoerder: app.departures[index]['vervoerder']
+				depLijn: app.departures[index]['lijn']
+			}
 		}
 	}
 }
