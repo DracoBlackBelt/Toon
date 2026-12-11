@@ -8,8 +8,6 @@ A QML app for the [Toon smart thermostat](https://www.quby.com/) that controls S
 - Multi-zone support with a zone picker
 - Sonos favourites and playlists
 - Spotify integration: log in with your own Spotify app credentials (OAuth), search the catalogue, last-10 played list
-- Text-to-speech audio messages (e.g. "het eten staat klaar") on any zone
-- Football score announcements via TTS (toggleable)
 - Home-screen tile and optional system tray icon
 
 ## Prerequisites
@@ -33,7 +31,7 @@ killall qt-gui
 
 ## Configuration
 
-Open the Sonos menu entry on your Toon to set the API host/IP and port, enable the tray icon and football scores, and configure Spotify. Spotify can also be connected from your PC with `spotify-login.sh` (it connects over the `toon` ssh alias — see `~/.ssh/config`).
+Open the Sonos menu entry on your Toon to set the API host/IP and port, enable the tray icon, and configure Spotify. Spotify can also be connected from your PC with `spotify-login.sh` (it connects over the `toon` ssh alias — see `~/.ssh/config`).
 
 Settings are stored at `/mnt/data/tsc/sonos.userSettings.json`; the Spotify client id/secret and tokens are kept in `/mnt/data/tsc/sonos.spotifyToken.json` (the only file containing secrets) on the device.
 
@@ -43,4 +41,4 @@ Works on both Toon 1 and Toon 2 / NXT hardware. The app branches on the platform
 
 ## Version
 
-Current version: **1.4.2** — see [Changelog.txt](Changelog.txt) for full history.
+Current version: **1.3.7-jh1** — see [Changelog.txt](Changelog.txt) for full history.

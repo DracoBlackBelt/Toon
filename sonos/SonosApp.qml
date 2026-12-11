@@ -13,7 +13,6 @@ App {
 	id: root
 	property url trayUrl : "MediaTray.qml"
 	property url menuScreenUrl : "MenuScreen.qml"
-	property url messageScreenUrl : "MessageScreen.qml"
 	property url mediaSelectZoneUrl : "MediaSelectZone.qml"
 	property url spotifyLoginScreenUrl : "SpotifyLoginScreen.qml"
 	property url tileUrl : "SonosTile.qml"
@@ -21,13 +20,11 @@ App {
 	property SpotifyLoginScreen spotifyLoginScreen
 	property MenuScreen menuScreen
 	property MediaScreen mediaScreen
-	property MessageScreen messageScreen
 	property MediaSelectZone mediaSelectZone
 	property FavoritesScreen favoritesScreen
 
 	property SystrayIcon mediaTray
 	property bool showSonosIcon : true
-	property bool playFootballScores : true
 	property string playbackState
 	property variant playlists : []
 	property variant favourites : []
@@ -43,7 +40,6 @@ App {
 	property variant recentlyPlayed : []        // [{name, uri}], last 10 played via Spotify search
 
 	property string sonosName
-	property string sonosNameVoetbalApp
 	property string zoneToSelect
 	property bool sonosNameIsGroup : false
 	property string ipadresLabel
@@ -60,20 +56,12 @@ App {
 	property variant settings : {
 			"showSonosIcon" : "true",
 			"sonosName" : "",
-			"sonosNameVoetbalApp" : "",
 			"path" : "",
-			"messageText" : "",
-			"messageVolume" : "",
-			"messageSonosName" : "",
-			"voetbalTussenstanden" : "",
 			"spotifyStatus" : "",
 			"spotifyClientId" : "",
 			"spotifyDisplayName" : ""
 		}
 
-	property variant messageTextArray : ["Hallo","Hallo daar, het eten staat klaar"]
-	property string messageSonosName : "Alle"
-	property int messageVolume : 20
 	property int trackDuration
 	property int trackElapsedTime
 	property bool showSlider : false
@@ -102,7 +90,6 @@ App {
 		registry.registerWidget("screen", p.mediaScreenUrl, this, "mediaScreen");
 		registry.registerWidget("screen", p.favoritesScreenUrl, this, "favoritesScreen");
 		registry.registerWidget("screen", menuScreenUrl, this, "menuScreen");
-		registry.registerWidget("screen", messageScreenUrl, this, "messageScreen");
 		registry.registerWidget("screen", mediaSelectZoneUrl, this, "mediaSelectZone");
 		registry.registerWidget("screen", spotifyLoginScreenUrl, this, "spotifyLoginScreen");
 		registry.registerWidget("menuItem", null, this, null, {objectName: "sonosMenuItem", label: qsTr("Sonos"), image: thumbnailIcon, screenUrl: menuScreenUrl, weight: 120});
@@ -192,26 +179,16 @@ App {
 		}
 	}
 
-	function saveplayScores(text) {
-		playFootballScores = (text == "Yes");
-   		saveSettings();
-	}
-
 	function saveSettings() {
 		var tmpTrayIcon = showSonosIcon ? "true" : "false";
-		var tmpVoetbal = playFootballScores ? "true" : "false";
 
-		// rebuild from scratch: never carries over legacy keys (e.g. a pre-1.4.1 spotifyClientSecret),
-		// and never stores the client secret or any token here — those live in the token file only
+		// rebuild from scratch: never carries over legacy keys (e.g. a pre-1.4.1 spotifyClientSecret,
+		// or the removed audio-message/voetbal keys), and never stores the client secret or any
+		// token here — those live in the token file only
 		settings = {
 			"showSonosIcon": tmpTrayIcon,
 			"sonosName": sonosName,
-			"sonosNameVoetbalApp": sonosNameVoetbalApp,
 			"path": connectionPath,
-			"messageText": messageTextArray,
-			"messageSonosName": messageSonosName,
-			"messageVolume": messageVolume,
-			"voetbalTussenstanden": tmpVoetbal,
 			"spotifyStatus": spotifyStatus,
 			"spotifyClientId": spotifyClientId,
 			"spotifyDisplayName": spotifyDisplayName,
@@ -262,11 +239,6 @@ App {
 			settings = JSON.parse(settingsString);
 			if (settings['showSonosIcon']) showSonosIcon = (settings['showSonosIcon'] == "true");
 			if (settings['sonosName']) sonosName = (settings['sonosName']);
-			if (settings['sonosNameVoetbalApp']) sonosNameVoetbalApp = (settings['sonosNameVoetbalApp']);
-			if (settings['messageVolume']) messageVolume = parseInt(settings['messageVolume']);
-			if (settings['messageSonosName']) messageSonosName = (settings['messageSonosName']);
-			if (settings['messageText']) messageTextArray = (settings['messageText']);
-			if (settings['voetbalTussenstanden']) playFootballScores = (settings['voetbalTussenstanden'] == "true");
 			if (settings['spotifyStatus']) spotifyStatus = settings['spotifyStatus'];
 			if (settings['spotifyClientId']) spotifyClientId = settings['spotifyClientId'];
 			if (settings['spotifyDisplayName']) spotifyDisplayName = settings['spotifyDisplayName'];
@@ -277,9 +249,6 @@ App {
 			if (settings['spotifyRefreshToken']) { legacyRefresh = settings['spotifyRefreshToken']; migrated = true; }
 			delete settings['spotifyClientSecret'];
 			delete settings['spotifyRefreshToken'];
-
-			// never persist the old "click to select a zone" placeholder as a zone name
-			if (sonosNameVoetbalApp.indexOf("Klik om") == 0) sonosNameVoetbalApp = "";
 
 			if (settings['path']) {
 				connectionPath = (settings['path']);

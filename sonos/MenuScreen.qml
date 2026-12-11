@@ -12,7 +12,6 @@ Screen {
 	
 	onShown: {
 		showSonosIconToggle.isSwitchedOn = app.showSonosIcon;
-		voetbalToggle.isSwitchedOn = app.playFootballScores;
 		addCustomTopRightButton("Check Connection");
 		poortnummerLabel.inputText = app.poortnummer;
 		ipadresLabel.inputText = app.ipadresLabel;
@@ -244,60 +243,6 @@ Screen {
 		}
 	}
 		
-	//Next part is to allow new results from live matches of your favourite teams to be played over the Sonos speakers.
-
-	Text {
-		id: voetbalText
-		anchors {
-			left: parent.left
-			leftMargin: 44
-			top: showSonosIconToggle.bottom
-			topMargin: 20
-		}
-		font {
-			pixelSize: qfont.bodyText
-			family: qfont.regular.name
-		}
-		wrapMode: Text.WordWrap
-		text: "Voetbal tussenstanden afspelen (configureren via voetbal app)?"
-	}
-	
-	OnOffToggle {
-		id: voetbalToggle
-		height: 36
-		anchors {
-			left: voetbalText.left
-			top: voetbalText.bottom
-			topMargin: 5
-		}
-		leftIsSwitchedOn: false
-		onSelectedChangedByUser: {
-			if (isSwitchedOn) {
-				app.saveplayScores("Yes")
-			} else {
-				app.saveplayScores("No")
-			}
-		}
-	}
-
-	StandardButton {
-		id: btnZone
-		text: app.sonosNameVoetbalApp.length > 0 ? app.sonosNameVoetbalApp : qsTr("Klik om een zone te selecteren voor de standen")
-		fontPixelSize: isNxt ? 25 : 20
-		anchors {
-			bottom: voetbalToggle.bottom
-			left: voetbalToggle.right
-			leftMargin: isNxt ? 25 : 20
-		}
-		onClicked: {
-			if (app.mediaSelectZone) {
-				app.zoneToSelect = "sonosNameVoetbalApp";	
-				app.mediaSelectZone.show();
-			}
-		}
-		visible: voetbalToggle.isSwitchedOn
-	}
-		
 	// Spotify section
 	StandardButton {
 		id: spotifyButton
@@ -309,9 +254,9 @@ Screen {
 			? "Spotify: " + (app.spotifyDisplayName.length > 0 ? app.spotifyDisplayName : "verbonden")
 			: "Verbind met Spotify"
 		anchors {
-			top: btnZone.bottom
+			top: showSonosIconToggle.bottom
 			topMargin: 20
-			left: voetbalText.left
+			left: systrayText.left
 		}
 		onClicked: {
 			if (app.spotifyLoginScreen)

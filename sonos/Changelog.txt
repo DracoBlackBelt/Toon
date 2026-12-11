@@ -1,3 +1,9 @@
+1.3.7-jh1
+- Removed: the audio-message feature (the 'Audiobericht' screen and button, MessageScreen(.Delegate).qml,
+  and its message text/volume/zone settings) — unused, app is leaner
+- Removed: the voetbal (football scores) TTS hook and its menu toggle/zone picker — the hook lived in the
+  audio-message screen; the voetbalTussenstanden/sonosNameVoetbalApp settings keys are gone
+- Playback, queue, zone switching, Spotify search/login and favourites are unchanged
 1.3.6-jh1
 - Faster feedback after play commands: a one-shot 2 s state refresh now follows every
   play-affecting command (play/pause/shuffle, previous/next, trackseek, favourites and

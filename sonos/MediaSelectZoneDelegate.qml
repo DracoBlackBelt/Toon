@@ -35,9 +35,6 @@ Rectangle
 				app.sonosName = zoneName;
 				app.sonosNameIsGroup = (isGroup == "yes");
 			}
-			if (app.zoneToSelect == "sonosNameVoetbalApp") {
-				app.sonosNameVoetbalApp = zoneName;
-			}
 			app.saveSettings();
 			hide();
 		}

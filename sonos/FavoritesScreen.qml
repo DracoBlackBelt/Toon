@@ -14,12 +14,7 @@ Screen {
 		screenStateController.screenColorDimmedIsReachable = true;
 	}
 
-	onCustomButtonClicked: {
-		if (app.messageScreen) app.messageScreen.show();
-	}
-
 	onShown: {
-		addCustomTopRightButton("Audiobericht");
 		screenStateController.screenColorDimmedIsReachable = false;
 		pageThrobber.visible = true;
 		updateFavoriteslist();
