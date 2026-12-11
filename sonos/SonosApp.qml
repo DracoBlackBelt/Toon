@@ -526,7 +526,7 @@ App {
 
 	Timer {
 		id: stateWatchdog
-		interval: 15000
+		interval: 6000   // xhr timeout is 4 s; if neither completed nor errored by 6 s, it is stuck
 		repeat: false
 		running: false
 		onTriggered: {
@@ -535,6 +535,21 @@ App {
 			p.stateInFlight = false;
 			console.log("sonos: state poll watchdog reset");
 		}
+	}
+
+	// one-shot state refresh shortly after a play-affecting command (play/pause/shuffle/
+	// next/previous/trackseek/favourite/spotify-now): without it the UI waits for the next
+	// regular poll tick (up to 5 s / 20 s dimmed) before the buttons and track info update
+	Timer {
+		id: stateRefreshTimer
+		interval: 2000
+		repeat: false
+		running: false
+		onTriggered: readSonosState()
+	}
+
+	function scheduleStateRefresh() {
+		stateRefreshTimer.restart();
 	}
 
 	function readSonosState() {

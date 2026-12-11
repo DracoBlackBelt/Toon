@@ -167,6 +167,7 @@ Tile {
 		iconSource: "qrc:/tsc/left.png"
 		onClicked: {
 			app.apiGet(app.sonosUrl("previous"));
+			app.scheduleStateRefresh();
 		}
 		visible: !dimState
 	}
@@ -181,9 +182,11 @@ Tile {
 
 		iconSource: "qrc:/tsc/pause.png"
 		onClicked: {
-			app.playButtonVisible = false;
+			// optimistic update: assume the pause succeeds; the state poll corrects it if it didn't
+			app.playButtonVisible = true;
 			app.pauseButtonVisible = false;
 			app.apiGet(app.sonosUrl("pause"));
+			app.scheduleStateRefresh();
 		}
 		visible: !dimState && app.pauseButtonVisible
 	}
@@ -198,9 +201,11 @@ Tile {
 
 		iconSource: "qrc:/tsc/play.png"
 		onClicked: {
+			// optimistic update: assume the play succeeds; the state poll corrects it if it didn't
 			app.playButtonVisible = false;
-			app.pauseButtonVisible = false;
+			app.pauseButtonVisible = true;
 			app.apiGet(app.sonosUrl("play"));
+			app.scheduleStateRefresh();
 			}
 		visible: !dimState && app.playButtonVisible
 	}
@@ -216,6 +221,7 @@ Tile {
 		iconSource: "qrc:/tsc/right.png"
 		onClicked: {
 			app.apiGet(app.sonosUrl("next"));
+			app.scheduleStateRefresh();
 		}
 		visible: !dimState
 	}	

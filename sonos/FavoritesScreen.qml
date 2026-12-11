@@ -46,6 +46,9 @@ Screen {
 		pageThrobber.visible = true;
 		app.apiGet(app.sonosUrl("clearqueue"), null, null, function() {
 			favGet(request);
+			// the play command was just sent; refresh the state soon instead of
+			// waiting for the next regular poll tick (up to 5 s / 20 s dimmed)
+			app.scheduleStateRefresh();
 		});
 	}
 

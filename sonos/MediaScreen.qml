@@ -154,6 +154,7 @@ Screen {
 		iconSource: "qrc:/tsc/left.png"
 		onClicked: {
 			app.apiGet(app.sonosUrl("previous"));
+			app.scheduleStateRefresh();
 		}
 	}
 
@@ -168,9 +169,11 @@ Screen {
 
 		iconSource: "qrc:/tsc/pause.png"
 		onClicked: {
-			app.playButtonVisible = false;
+			// optimistic update: assume the pause succeeds; the state poll corrects it if it didn't
+			app.playButtonVisible = true;
 			app.pauseButtonVisible = false;
 			app.apiGet(app.sonosUrl("pause"));
+			app.scheduleStateRefresh();
 		}
 		visible :  app.pauseButtonVisible
 	}
@@ -186,9 +189,11 @@ Screen {
 
 		iconSource: "qrc:/tsc/play.png"
 		onClicked: {
+			// optimistic update: assume the play succeeds; the state poll corrects it if it didn't
 			app.playButtonVisible = false;
-			app.pauseButtonVisible = false;
+			app.pauseButtonVisible = true;
 			app.apiGet(app.sonosUrl("play"));
+			app.scheduleStateRefresh();
 		}
 		visible :  app.playButtonVisible
 	}
@@ -203,9 +208,11 @@ Screen {
 
 		iconSource: "qrc:/tsc/shuffle_on.png"
 		onClicked: {
+			// optimistic update: expect shuffle off after this; the state poll corrects it if needed
 			app.shuffleButtonVisible = false;
-			app.shuffleOnButtonVisible = false;
+			app.shuffleOnButtonVisible = true;
 			app.apiGet(app.sonosUrl("shuffle/off"));
+			app.scheduleStateRefresh();
 		}
 		visible :  app.shuffleButtonVisible
 
@@ -220,9 +227,11 @@ Screen {
 
 		iconSource: "qrc:/tsc/shuffle.png"
 		onClicked: {
-			app.shuffleButtonVisible = false;
+			// optimistic update: expect shuffle on after this; the state poll corrects it if needed
+			app.shuffleButtonVisible = true;
 			app.shuffleOnButtonVisible = false;
 			app.apiGet(app.sonosUrl("shuffle/on"));
+			app.scheduleStateRefresh();
 		}
 		visible :  app.shuffleOnButtonVisible
 	}
@@ -238,6 +247,7 @@ Screen {
 		iconSource: "qrc:/tsc/right.png"
 		onClicked: {
 			app.apiGet(app.sonosUrl("next"));
+			app.scheduleStateRefresh();
 		}
 	}
 	
@@ -259,6 +269,7 @@ Screen {
 					app.nowPlayingImage = "";
 					tempId = item + 1;
 					app.apiGet(app.sonosUrl("trackseek/" + tempId));
+					app.scheduleStateRefresh();
 				}
 			}
 			
@@ -403,8 +414,8 @@ Screen {
 				maximumX: isNxt ? 290 : 232
 			}
 			property bool dragActive: drag.active
-       			onDragActiveChanged: {
-        			if (!drag.active) {
+			onDragActiveChanged: {
+				if (!drag.active) {
 					positionIndicatorDragActive = false;
 					if (app.trackDuration > 0) {
 						var xPos = positionIndicator.x;
