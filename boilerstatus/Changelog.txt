@@ -1,0 +1,18 @@
+1.0.9
+-fixed a bug introduced in version 1.0.8 which prevented the file boilerstatus.txt to be created
+
+1.0.8
+added a tile to show the number of minutes the boiler has been burning today (only for on/off controlled boilers)
+
+1.0.7
+- dimmableColors update
+
+1.0.5
+- firmware 5 compatibility
+
+1.0.3
+- you can select which value to display in Dim state by clicking on the tile
+  toggle between water pressure and relative burner modulation level
+
+1.0.2
+- first public release
