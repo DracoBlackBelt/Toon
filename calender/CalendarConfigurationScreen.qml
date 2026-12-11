@@ -1,78 +1,30 @@
 import QtQuick 2.1
 import qb.components 1.0
-import BxtClient 1.0
 
 Screen {
-	id: wasteConfigurationScreen
-
-	property url calendarIndexUrl : "https://raw.githubusercontent.com/ToonSoftwareCollective/calendar_public_calendars/main/public_calendars.json"
+	id: calendarConfigurationScreen
 
 	screenTitle: "Kalender configuratie"
 
 	onShown: {
 		addCustomTopRightButton("Opslaan");
+		app.readSettings();		// pick up calendars added by editing the settings file on the device
 		enableNotificationsToggle.isSwitchedOn = (app.showNotificationSetting == "Yes");
 		enableColorsToggle.isSwitchedOn = (app.showColorsSetting == "Yes");
-		enableAnimationToggle.isSwitchedOn = (app.showAnimationSetting == "Yes");
 		enableDimExtendedToggle.isSwitchedOn = (app.showDimTileExtended == "Yes");
 		refreshIntervalLabel.inputText = app.refreshIntervalInMinutes;
-		getPublicCalendars()
+		refreshCalendarModel();
 	}
 
-	function getPublicCalendars(){
+	// the configured calendars; new calendars are added by editing
+	// /mnt/data/tsc/calendar.userSettings.json on the device (over ssh), there is no on-screen input
 
-		// get list of public calendars (the configured calendars are always shown, even when this fetch fails)
-
-		var http = new XMLHttpRequest();
-		http.onreadystatechange=function() {
-			if (http.readyState === 4){
-				if (http.status === 200) {
-					var tmpArray = [];
-					try {
-						var availableCalendarsJson = JSON.parse(http.responseText);
-						if ((availableCalendarsJson !== null) && (typeof availableCalendarsJson === "object") && (availableCalendarsJson.public_calendars instanceof Array)) {
-							tmpArray = availableCalendarsJson.public_calendars;
-						}
-					} catch(e) {
-						tmpArray = [];		// bad json from the index: show the configured calendars only
-					}
-					fillUrlModel(tmpArray);
-				} else {
-					fillUrlModel(null);		// offline or error: still show the configured calendars
-				}
-			}
-		}
-		http.open("GET",calendarIndexUrl, true)
-		http.send()
-	}
-
-	function fillUrlModel(publicCalendars) {
-
-		// configured calendars first, then the public ones not yet added; colors continue per index
-
+	function refreshCalendarModel() {
 		urlModel.clear();
-
 		var urls = app.calendarSettingsJson['Calendar_URL'];
 		if (!(urls instanceof Array)) urls = [];
-		var nextColor = urls.length;
-
 		for (var i = 0; i < urls.length; i++) {
-			var friendlyName = "-";
-			if (publicCalendars) {
-				for (var k = 0; k < publicCalendars.length; k++) {
-					if (publicCalendars[k].link == urls[i]) friendlyName = publicCalendars[k].friendlyName;
-				}
-			}
-			urlModel.append({urlName: urls[i], urlFriendlyName: friendlyName, urlColor: app.colorCodes(colorStrForIndex(i)), urlExisting: 0});
-		}
-
-		if (publicCalendars) {
-			for (var p = 0; p < publicCalendars.length; p++) {
-				if (urls.indexOf(publicCalendars[p].link) < 0) {
-					urlModel.append({urlName: publicCalendars[p].link, urlFriendlyName: publicCalendars[p].friendlyName, urlColor: app.colorCodes(colorStrForIndex(nextColor)), urlExisting: -1});
-					nextColor = nextColor + 1;
-				}
-			}
+			urlModel.append({urlName: urls[i], urlColor: app.colorCodes(colorStrForIndex(i))});
 		}
 	}
 
@@ -83,12 +35,13 @@ Screen {
 	onCustomButtonClicked: {
 		hide();
 		app.saveSettings();
+		app.startOrRefresh();		// fetch the calendars again so changed settings are visible at once
 	}
 
 	function saveRefreshIntervalLabel(text) {
 
 		if (text) {
-			app.refreshIntervalInMinutes = parseInt(text);
+			app.refreshIntervalInMinutes = app.clampRefreshInterval(parseInt(text));
 			refreshIntervalLabel.inputText = app.refreshIntervalInMinutes;
 		}
 	}
@@ -200,38 +153,18 @@ Screen {
 	}
 
 	Text {
-		id: enableAnimationLabel
-		width: isNxt ? 400 : 320
-		height: isNxt ? 44 : 35
-		text: "Ballonnen tonen (jaarlijks)?"
+		id: addCalendarHint
+		width: isNxt ? 390 : 310
+		text: "Kalender toevoegen: pas op de Toon het bestand calendar.userSettings.json aan (via ssh)"
+		wrapMode: Text.WordWrap
 		anchors {
 			left: enableDimExtendedToggle.right
-			top: enableDimExtendedLabel.top
 			leftMargin: isNxt ? 15 : 12
+			top: enableDimExtendedLabel.top
 		}
 		font {
 			family: qfont.regular.name
-			pixelSize: isNxt ? 20 : 15		}
-	}
-
-	OnOffToggle {
-		id: enableAnimationToggle
-		height: isNxt ? 45 : 36
-		anchors.left: enableAnimationLabel.right
-		anchors.leftMargin: 10
-		anchors.top: enableAnimationLabel.top
-		leftIsSwitchedOn: false
-		onSelectedChangedByUser: {
-			if (isSwitchedOn) {
-				app.showAnimationSetting = "Yes"
-			} else {
-				app.showAnimationSetting = "No"
-				if (app.animationStarted) {  // switch off animation if we started it before
-   					animationscreen.animationRunning= false;
-					app.animationStarted = false;
-				}
-			}
-		}
+			pixelSize: isNxt ? 15 : 12		}
 	}
 
 	EditTextLabel4421 {
@@ -256,7 +189,7 @@ Screen {
 
 	Text {
 		id: urlListLabel
-		text: "Beschikbare kalenders:"
+		text: "Geconfigureerde kalenders:"
 		anchors {
 			left: refreshIntervalLabel.left
 			top: refreshIntervalLabel.bottom

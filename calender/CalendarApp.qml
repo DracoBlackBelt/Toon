@@ -34,7 +34,6 @@ App {
 	property string calendarDate1Color
 	property string calendarDate2Color
 	property string calendarDate3Color
-	property bool animationStarted : false
 
 	// all upcoming appointments, sorted by start time, as delivered by the worker. Each entry has:
 	// start, end (ms), allDay, cal (index of the calendar), flag ("(w)" etc), yearly, alarm (ms before start or null),
@@ -49,7 +48,6 @@ App {
 	property string textNotification		// text of notification to show
 	property string showNotificationSetting : "Yes"	// parameters from the userSettings.json file
 	property string showColorsSetting : "Yes"	// parameters from the userSettings.json file
-	property string showAnimationSetting : "No"	// parameters from the userSettings.json file
 	property string showDimTileExtended: "No"	// parameters from the userSettings.json file
 	property int refreshIntervalInMinutes: 60	// parameters from the userSettings.json file
 	property int horizonDays: 366			// how far ahead appointments are collected
@@ -106,7 +104,6 @@ App {
 			if (calendarSettingsJson['ShowNotifications']) showNotificationSetting = calendarSettingsJson['ShowNotifications'];
 			if (calendarSettingsJson['ShowColors']) showColorsSetting = calendarSettingsJson['ShowColors'];
 			if (calendarSettingsJson['DimTileExtended']) showDimTileExtended = calendarSettingsJson['DimTileExtended'];
-			if (calendarSettingsJson['ShowAnimation']) showAnimationSetting = calendarSettingsJson['ShowAnimation'];
 			if (calendarSettingsJson['RefreshIntervalInMinutes']) refreshIntervalInMinutes = clampRefreshInterval(calendarSettingsJson['RefreshIntervalInMinutes']);
 			if (!(calendarSettingsJson['Calendar_URL'] instanceof Array)) calendarSettingsJson['Calendar_URL'] = [];
 		} catch(e) {
@@ -130,7 +127,6 @@ App {
  		var tmpcalendarSettingsJson = {
 			"ShowNotifications" : showNotificationSetting,
 			"ShowColors" : showColorsSetting,
-			"ShowAnimation" : showAnimationSetting,
 			"DimTileExtended" : showDimTileExtended,
 			"RefreshIntervalInMinutes" : refreshIntervalInMinutes,
 			"Calendar_URL" : calendarSettingsJson['Calendar_URL']
@@ -158,16 +154,8 @@ App {
 		fetchedCalendars = [];
 		pendingRequest = null;
 
-		// clear tile labels
+		// keep the previous tile labels visible during the fetch, only the list screen shows progress
 
-		calendarDateNext1Label = "ophalen kalenders";
-		calendarDateNext1LabelDim = "ophalen kalenders";
-		calendarDateNext1Time = "";
-		calendarDateNext1DateDim = "";
-		calendarDateNext2Label = "";
-		calendarDateNext2Time = "";
-		calendarDateNext3Label = "";
-		calendarDateNext3Time = "";
 		statusText = "ophalen kalenders";
 
 		var urls = calendarSettingsJson['Calendar_URL'];
@@ -341,40 +329,10 @@ App {
 			notificationsTimer.start();
 		}
 
-		// balloons on days with a yearly (birthday) appointment
-
-		startAnimationTimer.stop();
-		var balloonsNow = false;
-		for (i = 0; i < events.length; i++) {
-			ev = events[i];
-			if (!ev.yearly || !ev.allDay) continue;
-			if (ev.start <= now) {
-				balloonsNow = true;
-			} else if (ev.start - now < 2000000000) {	// timer interval must fit in an int, midnight refresh covers the rest
-				startAnimationTimer.interval = ev.start - now;
-				startAnimationTimer.start();
-			}
-			break;		// events are sorted, so this was the first yearly one
-		}
-		if (showAnimationSetting == "Yes" && balloonsNow) {
-			startBalloons();
-		} else if (animationStarted) {		// switch off animation if we started it before
-			animationscreen.animationRunning = false;
-			animationStarted = false;
-		}
-
 		endFirstAppointmentTimer.interval = getMSecTillEndTimeNextAppointment();
 		endFirstAppointmentTimer.start();
 
 		console.log("calendar: " + events.length + " upcoming, tile: [" + calendarDateNext1Label + " " + calendarDateNext1Time + "] [" + calendarDateNext2Label + " " + calendarDateNext2Time + "] [" + calendarDateNext3Label + " " + calendarDateNext3Time + "], dim: " + calendarDateNext1DateDim + ", next refresh in " + Math.round(endFirstAppointmentTimer.interval / 60000) + " min");
-	}
-
-	function startBalloons() {
-		animationscreen.qmlAnimationURL = "https://raw.githubusercontent.com/ToonSoftwareCollective/toonanimations/master/Balloon.qml";
-		animationscreen.animationInterval = isNxt ? 4500 : 10000;
-		animationscreen.isVisibleinDimState = true;
-		animationscreen.animationRunning = true;
-		animationStarted = true;
 	}
 
 	function colorCodes(colorStr) {
@@ -415,31 +373,31 @@ App {
 		// format dates as yyyy-mm-dd
 
 	function formatDate(date) {
-    		var d = new Date(date),
-        	month = '' + (d.getMonth() + 1),
-        	day = '' + d.getDate(),
-        	year = d.getFullYear();
-		if (month.length < 2) month = '0' + month;
-		if (day.length < 2) day = '0' + day;
-		return [year, month, day].join('-');
+		var d = new Date(date);
+		var month = "" + (d.getMonth() + 1);
+		var day = "" + d.getDate();
+		if (month.length < 2) month = "0" + month;
+		if (day.length < 2) day = "0" + day;
+		return d.getFullYear() + "-" + month + "-" + day;
 	}
 
-		// display next appointment date as 'morgen', 'overmorgen' or 'vandaag' on the tile in dim state
+	// display next appointment date as 'vandaag', 'morgen', 'overmorgen' or 'dag dd maand' on the tile in dim state
 
 	function formatCalendarDateTile(dateyymmdd) {
 		var today = new Date();
-		var todayPlus1Date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 0, 0);
-		var todayPlus2Date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 12, 0, 0);
-		var inputDate = new Date(dateyymmdd.slice(0,4), parseInt(dateyymmdd.slice(5,7), 10) - 1, dateyymmdd.slice(8,10), 11, 0, 0);
-
-		if (dateyymmdd <= formatDate(today)) {
+		var offsetDateStr = function(offset) {		// yyyy-mm-dd of today + offset days
+			var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+			return formatDate(d);
+		};
+		if (dateyymmdd <= offsetDateStr(0)) {
 			return "Vandaag";
-		} else if (dateyymmdd == formatDate(todayPlus1Date)) {
+		} else if (dateyymmdd === offsetDateStr(1)) {
 			return "Morgen";
-		} else if (dateyymmdd == formatDate(todayPlus2Date)) {
+		} else if (dateyymmdd === offsetDateStr(2)) {
 			return "Overmorgen";
 		} else {
-			return i18n.daysExtraShort[inputDate.getDay()] + " " + dateyymmdd.slice(8,10) + " " + fullMonth(dateyymmdd.slice(5,7));
+			var inputDate = new Date(parseInt(dateyymmdd.slice(0, 4), 10), parseInt(dateyymmdd.slice(5, 7), 10) - 1, parseInt(dateyymmdd.slice(8, 10), 10), 12, 0, 0);
+			return i18n.daysExtraShort[inputDate.getDay()] + " " + dateyymmdd.slice(8, 10) + " " + fullMonth(dateyymmdd.slice(5, 7));
 		}
 	}
 
@@ -463,17 +421,6 @@ App {
 		var now = new Date();
 		var twelveOclock = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2, 0);
 		return Math.max(1000, twelveOclock.getTime() - now.getTime());
-	}
-
-		// timer to start the balloons when a yearly all-day appointment starts
-
-	Timer {
-		id: startAnimationTimer
-		repeat: false
-		running: false
-		onTriggered: {
-			if (showAnimationSetting == "Yes") startBalloons();
-		}
 	}
 
 		// timer to refresh data when first appointment has ended

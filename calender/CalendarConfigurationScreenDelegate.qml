@@ -12,11 +12,11 @@ Rectangle
 		height: isNxt ? 40 : 20
 		width: isNxt ? 8 : 6
 		color: urlColor
- 	}
+	}
 
 	Text {
 		id: filterText
-		text: (urlFriendlyName !== "-") ? urlFriendlyName : "handmatig geconfigureerd - " + urlName.substring(0,25) + "..."
+		text: "handmatig geconfigureerd - " + urlName.substring(0,25) + "..."
 		width: isNxt ? 350 : 280
 		anchors {
 			top: colorBar.top
@@ -40,33 +40,13 @@ Rectangle
 		leftClickMargin: 3
 		bottomClickMargin: 5
 		iconSource: "qrc:/tsc/minus.png"
-		visible: !urlExisting
 		onClicked: {
 			var index = app.calendarSettingsJson['Calendar_URL'].indexOf(urlName);
 			if (index !== -1) {
-			  app.calendarSettingsJson['Calendar_URL'].splice(index, 1);
-			  app.saveSettings();
-			  getPublicCalendars();
+				app.calendarSettingsJson['Calendar_URL'].splice(index, 1);
+				app.saveSettings();
+				refreshCalendarModel();
 			}
 		}
 	}
-
-	IconButton {
-		id: addButton
-		anchors.top: deleteButton.top
-		anchors.left: deleteButton.right
-		anchors.leftMargin: 10
-		anchors.topMargin: -5
-		leftClickMargin: 3
-		bottomClickMargin: 5
-		iconSource: "qrc:/tsc/plus.png"
-		visible: urlExisting
-		onClicked: {
-			app.calendarSettingsJson['Calendar_URL'].push(urlName)
-		  	app.saveSettings();
-    			getPublicCalendars();
-		}
-	}
 }
-
-

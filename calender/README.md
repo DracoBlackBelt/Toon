@@ -10,7 +10,6 @@ A QML app for the [Toon smart thermostat](https://www.quby.com/) that shows upco
 - Recurring events: daily, weekly (including specific weekdays), monthly, yearly
 - Per-calendar color coding
 - Appointment reminders as Toon notifications
-- Birthday balloon animations for yearly recurring events
 - Configurable refresh interval
 - Dim-state tile: shows title and date of next appointment, or all three events
 
@@ -37,13 +36,30 @@ killall qt-gui
 
 ## Configuration
 
-Open the calendar settings screen on your Toon to:
+Calendars are configured in the settings file on the device, `/mnt/data/tsc/calendar.userSettings.json` (edit over ssh):
 
-- Add or remove calendars by picking from a built-in list of public ICS calendars (there is no free-form URL input on the Toon; arbitrary private URLs must be edited into the settings JSON on the device)
-- Toggle notifications, color coding, dim-tile extended view, and balloon animations
-- Set the refresh interval (minimum 10 minutes via the UI)
+```json
+{
+    "Calendar_URL": [
+        "https://calendar.google.com/calendar/ical/nl.dutch%23holiday%40group.v.calendar.google.com/public/basic.ics",
+        "https://example.com/my-private-calendar.ics"
+    ],
+    "DimTileExtended": "No",
+    "RefreshIntervalInMinutes": 60,
+    "ShowColors": "Yes",
+    "ShowNotifications": "Yes"
+}
+```
 
-Settings are stored at `/mnt/data/tsc/calendar.userSettings.json` on the device.
+After editing the file, open the calendar settings screen on the Toon and press **Opslaan**: the file is re-read and all calendars are fetched again immediately.
+
+On the Toon's settings screen you can:
+
+- Remove a configured calendar (minus button)
+- Toggle notifications, color coding, and dim-tile extended view
+- Set the refresh interval (10–99 minutes via the UI; the app clamps hand-edited values to this range)
+
+The old `ShowAnimation` key (birthday balloons) is no longer read or written; a leftover value in an existing settings file is ignored.
 
 ## Compatibility
 
@@ -51,4 +67,4 @@ Works on both Toon 1 and Toon 2 / NXT hardware. The app branches on the platform
 
 ## Version
 
-Current version: **1.2.1-jh2** — see [Changelog.txt](Changelog.txt) for full history.
+Current version: **1.2.2-jh1** — see [Changelog.txt](Changelog.txt) for full history.

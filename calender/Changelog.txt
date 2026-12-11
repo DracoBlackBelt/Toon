@@ -1,3 +1,19 @@
+1.2.2-jh1
+- removed the birthday balloon animation: it downloaded its animation QML from GitHub at runtime, which is
+  slow and breaks offline. The ShowAnimation setting is no longer read or written; an existing value in
+  the settings file is simply ignored
+- settings screen: the public calendars index (raw.githubusercontent.com) is no longer fetched, the screen
+  now lists only the configured calendars (minus button removes one). Add calendars by editing
+  /mnt/data/tsc/calendar.userSettings.json on the device over ssh, then open the settings screen and press
+  Opslaan: the file is re-read and all calendars are fetched again immediately
+- the tile no longer blanks to 'ophalen kalenders' during a refresh: the previous appointments stay
+  visible while the new data downloads (only the list screen shows progress)
+- removed the unused calendar.js stub; simplified the dim-state date code (vandaag/morgen/overmorgen now
+  uses one date-string helper, and the weekday date is built with real integers instead of string slices)
+- hotfix during this release: the rewritten CalendarConfigurationScreenDelegate.qml was missing the
+  qb.components import (IconButton), which made the whole calendar app fail to load on the Toon - the tile
+  vanished and could not be re-added until the import was restored
+
 1.2.1-jh2
 - removed the Yuvomi planner feed from the default calendar list: a private feed URL does not belong in a public
   repo (that token is revoked). Add private feeds on the device via the settings screen; they live in
