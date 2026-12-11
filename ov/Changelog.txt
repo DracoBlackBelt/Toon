@@ -1,3 +1,6 @@
+2.1.2-jh1
+- tile placement fix: departure rows no longer run into the stop-name label at the bottom (tighter column start, row height and spacing)
+
 2.1.1-jh1
 - tile layout reworked: mode word once as header, right-aligned line numbers, wider destination column, clean HH:MM times (delay suffix moved to its own field; red only for "+")
 

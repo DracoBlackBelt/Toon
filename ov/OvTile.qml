@@ -15,23 +15,23 @@ Tile {
 		visible: text !== ""
 		anchors {
 			top: parent.top
-			topMargin: isNxt ? 12 : 10
+			topMargin: isNxt ? 10 : 8
 			left: parent.left
 			leftMargin: isNxt ? 16 : 12
 		}
 		font {
 			family: qfont.semiBold.name
-			pixelSize: isNxt ? 17 : 14
+			pixelSize: isNxt ? 16 : 13
 		}
 		color: (typeof dimmableColors !== 'undefined') ? dimmableColors.waTileTextColor : colors.waTileTextColor
 	}
 
 	Column {
 		id: departureCol
-		spacing: isNxt ? 10 : 7
+		spacing: isNxt ? 8 : 5
 		anchors {
 			top: parent.top
-			topMargin: isNxt ? 42 : 34
+			topMargin: isNxt ? 34 : 28
 			horizontalCenter: parent.horizontalCenter
 		}
 
@@ -41,7 +41,7 @@ Tile {
 			Item {
 				id: depRow
 				width: isNxt ? 228 : 178
-				height: isNxt ? 36 : 28
+				height: isNxt ? 32 : 25
 
 				property color tileColor: (typeof dimmableColors !== 'undefined') ? dimmableColors.waTileTextColor : colors.waTileTextColor
 
