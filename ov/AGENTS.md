@@ -6,7 +6,7 @@ Canonical agent guide for this app.
 
 QML app for the Toon smart thermostat (ToonStore app `apps.ov`). Shows live bus/tram/metro departures for one configured stop on a tile and a full-screen list, with an on-screen destination filter. **Trains never show data** — see below. No build step, no tests, no linter, no CI — do not look for or add them.
 
-Base is upstream ToonSoftwareCollective/ov **2.0.0 plus fork edits** (version `2.1.2-jh1`, upstream remote: `ov-upstream`). The fork rewrote the HTML parsers (bounded, guarded, no JSON-string building), added a 12 s fetch watchdog, and changed the tile to show the next 3 departures (mode header, line number right-aligned, destination elided, clean HH:MM + `delay` field). Deployed to the device 2026-12-11 and confirmed working by the user.
+Base is upstream ToonSoftwareCollective/ov **2.0.0 plus fork edits** (version `2.1.3-jh1`, upstream remote: `ov-upstream`). The fork rewrote the HTML parsers (bounded, guarded, no JSON-string building), added a 12 s fetch watchdog, and changed the tile to show the next 3 departures (mode header, line number right-aligned, destination elided, clean HH:MM + `delay` field). Deployed to the device 2026-12-11 and confirmed working by the user.
 
 ## Data source (drgl.nl) — the whole app is HTML scraping
 
@@ -38,7 +38,7 @@ Read via `FileIO`, written via XHR PUT to `/mnt/data/tsc/ov.userSettings.json`. 
 
 ## Deploy / verify
 
-Device layout: `/qmf/qml/apps/ov` is a **SYMLINK** to `/qmf/qml/apps/ov-2.1.2-jh1`. Deploy through the symlink path; never delete the versioned dir.
+Device layout: `/qmf/qml/apps/ov` is a **SYMLINK** to `/qmf/qml/apps/ov-2.1.3-jh1`. Deploy through the symlink path; never delete the versioned dir.
 
 ```bash
 scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml qmldir version.txt drawables root@<toon-ip>:/qmf/qml/apps/ov/

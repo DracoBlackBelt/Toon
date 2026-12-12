@@ -1,3 +1,8 @@
+1.0.10
+- fixed: the % label next to the modulation level was anchored to the pressure value and sat in the
+  wrong place when the dim-state shows modulation
+- removed unused drawables (DHWTempIcon, DHWTempSetpointIcon, OutsideTempIcon)
+
 1.0.9
 -fixed a bug introduced in version 1.0.8 which prevented the file boilerstatus.txt to be created
 

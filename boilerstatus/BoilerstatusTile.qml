@@ -440,7 +440,7 @@ Tile {
 		anchors {
 			baseline: parent.top
 			baselineOffset: isNxt ? 125 : 100
-			left: boilerStatusTileDimstateText.right
+			left: boilerStatusTileDimstateText2.right
 		}
 		font {
 			family: qfont.regular.name

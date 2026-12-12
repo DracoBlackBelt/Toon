@@ -1,3 +1,7 @@
+2.1.3-jh1
+- fixed: qmldir listed ovApp.qml/ovScreen.qml but the files are OvApp.qml/OvScreen.qml (worked only
+  because the device filesystem is case-insensitive)
+
 2.1.2-jh1
 - tile placement fix: departure rows no longer run into the stop-name label at the bottom (tighter column start, row height and spacing)
 

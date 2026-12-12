@@ -1,3 +1,9 @@
+1.3.8-jh1
+- Spotify OAuth now requests only user-read-private (the /v1/me profile call was failing to yield a
+  display name because that scope was never requested); the unused playlist-read scopes are dropped —
+  Spotify playlist browsing is not a feature
+- removed unused drawables/volumeBar.png (the slider uses volumeBarTile.png)
+
 1.3.7-jh1
 - Removed: the audio-message feature (the 'Audiobericht' screen and button, MessageScreen(.Delegate).qml,
   and its message text/volume/zone settings) — unused, app is leaner

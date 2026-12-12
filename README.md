@@ -1,14 +1,16 @@
 # Toon
 
-QML apps for the [Toon smart thermostat](https://www.quby.com/) (Quby/Eneco). This repo is a monorepo of five independent apps, each deployed to the device separately — there's no shared build or cross-app code.
+QML apps for the [Toon smart thermostat](https://www.quby.com/) (Quby/Eneco). This repo is a monorepo of seven independent apps, each deployed to the device separately — there's no shared build or cross-app code.
 
 | App | Module | What it does |
 |---|---|---|
-| [`buienradar/`](buienradar/) | `apps.buienradar` | Buienradar.nl weather: temperature/wind tile, rain forecast, animated radar, station picker |
+| [`buienradar/`](buienradar/) | `apps.buienradar` | Buienradar.nl weather as a single dashboard tile (trimmed fork: rain forecast, radar and station picker were removed) |
 | [`calender/`](calender/) | `apps.calendar` | ICS calendar events on a home tile and full-screen list |
 | [`exampleapp/`](exampleapp/) | `apps.example` | Minimal copy-me scaffold for building a new Toon app |
 | [`sonos/`](sonos/) | `apps.sonos` | Sonos speaker control via [node-sonos-http-api](https://github.com/jishi/node-sonos-http-api), with Spotify playback |
 | [`homeassistant/`](homeassistant/) | `apps.homeassistant` | Home Assistant sensors, scenes, switches, and alarm control panel |
+| [`ov/`](ov/) | `apps.ov` | Live bus/tram/metro departures for one configured stop (drgl.nl), on a tile and full-screen list with destination filter |
+| [`boilerstatus/`](boilerstatus/) | `apps.boilerstatus` | Boiler status tile: water pressure or burner modulation, plus minutes-burned-today tile |
 
 Each app has its own `README.md` (user-facing) and `AGENTS.md` (developer/agent guide with deploy steps and hard-earned gotchas) — read the app's `AGENTS.md` before making changes to it.
 
@@ -34,4 +36,4 @@ scp -O -r -oHostKeyAlgorithms=+ssh-rsa *.qml *.js qmldir drawables root@<toon-ip
 ssh -oHostKeyAlgorithms=+ssh-rsa root@<toon-ip> killall qt-gui
 ```
 
-`<app-dir>` is the unversioned app dir on the device (`calendar`, `buienradar`, `sonos`, `homeassistant`) — `buienradar` must be unversioned, its QML loads icons by absolute path. See each app's `AGENTS.md` for the exact command and why.
+`<app-dir>` is the unversioned app dir on the device (`calendar`, `buienradar`, `sonos`, `homeassistant`, `ov`, `boilerstatus`) — `buienradar` must be unversioned, its QML loads icons by absolute path. The other unversioned names are symlinks to the live versioned dirs. See each app's `AGENTS.md` for the exact command and why.

@@ -289,7 +289,7 @@ App {
 
 	// Build the Spotify authorization URL for the user to visit
 	function buildSpotifyAuthUrl() {
-		var scope = "playlist-read-private%20playlist-read-collaborative";
+		var scope = "user-read-private";
 		var redirectUri = "https%3A%2F%2Fexample.com";
 		return "https://accounts.spotify.com/authorize?client_id=" + encodeURIComponent(spotifyClientId) +
 			"&response_type=code" +
